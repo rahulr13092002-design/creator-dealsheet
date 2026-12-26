@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Dealsheet</title>
+<meta name="description" content="Check a creator's engagement, judge their quoted fee and track the deal. Free, offline, no login.">
+<style>
+:root{--ink:#321238;--soft:#6c5272;--paper:#fff;--wash:#f7f1f9;--line:#dccfe0;--rani:#b9135a;--marigold:#f2a100;--leaf:#0a7263}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,"Noto Sans",sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header{background:var(--marigold);padding:26px 0 24px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;max-width:62ch}
+h2{font-size:23px;line-height:1.2;margin:0 0 14px;font-weight:750;letter-spacing:-.01em}
+.check{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.check form{padding:32px 36px 36px 0}
+.result{background:var(--wash);padding:32px 36px 36px;min-width:0}
+label{display:block;font-weight:600;font-size:15px}
+.hint{color:var(--soft);font-size:14px;margin:2px 0 6px;font-weight:400}
+input,textarea,select{font:inherit;color:inherit;background:#fff;border:1.5px solid #947b9a;border-radius:5px;padding:8px 10px;width:100%;min-width:0}
+textarea{min-height:178px;resize:vertical;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;align-items:end}
+.field{margin-bottom:16px}
+button,.filebtn{font:inherit;font-weight:650;border-radius:5px;padding:9px 16px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;display:inline-block}
+button.main{background:var(--ink);color:#fff}
+button:hover,.filebtn:hover{background:var(--wash)}
+button.main:hover{background:#51215a}
+button.plain{border:0;background:none;text-decoration:underline;padding:6px;color:var(--rani)}
+:focus-visible,.filebtn:focus-within{outline:3px solid var(--rani);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.lead{font-size:29px;line-height:1.2;font-weight:750;letter-spacing:-.015em;margin:0 0 4px;max-width:22em;overflow-wrap:anywhere}
+.note{color:var(--soft);margin:0 0 22px}
+.bars{position:relative;height:190px;display:flex;align-items:flex-end;gap:5px;border-bottom:2px solid var(--ink)}
+.bar{flex:1;background:var(--leaf);min-height:2px;border-radius:3px 3px 0 0}
+.bar.spike{background:var(--rani)}
+.median{position:absolute;left:0;right:0;border-top:2px dashed var(--ink)}
+.cap{font-size:14px;color:var(--soft);margin:8px 0 22px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:0 0 22px}
+dt{font-size:14px;color:var(--soft)}
+dd{margin:0;font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
+h3{font-size:17px;margin:0 0 6px}
+.flags{margin:0;padding-left:20px}
+.flags li{margin-bottom:6px}
+.error{color:var(--rani);font-weight:600;margin:10px 0 0}
+.deals{padding:40px 24px 56px}
+.dealhead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+.dealhead h2{margin:0}
+.budget{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.budget input{width:150px}
+.scroll{overflow-x:auto;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:980px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td select{width:140px}td input{width:150px}
+.empty{padding:26px 0;color:var(--soft);margin:0}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--soft);font-size:14px}
+footer p{max-width:75ch;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:820px){.check{grid-template-columns:minmax(0,1fr)}.check form{padding-right:0}.result{margin:0 -24px;padding:28px 24px}.lead{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Creator Dealsheet</h1>
+  <p>Check a creator’s recent posts, see what their fee really buys, and keep every deal in one place.</p>
+</div></header>
+<main>
+<div class="wrap check">
+  <form id="form" novalidate>
+    <h2>Check a creator</h2>
+    <div class="pair">
+      <div><label for="handle">Handle</label><input id="handle" autocomplete="off" placeholder="creator_name"></div>
+      <div><label for="followers">Followers</label><input id="followers" autocomplete="off" placeholder="48.5k or 1.2L"></div>
+    </div>
+    <div class="field">
+      <label for="posts">Recent posts</label>
+      <p class="hint" id="postshint">One post per line: likes, comments, views. Put a space between them. Views are optional. Leave out pinned and paid posts.</p>
+      <textarea id="posts" aria-describedby="postshint" placeholder="2100 64 31k&#10;1850 41 27k&#10;2400 88 36k"></textarea>
+    </div>
+    <div class="pair">
+      <div><label for="currency">Currency</label><select id="currency"><option value="INR">₹ INR</option><option value="AED">AED</option><option value="USD">$ USD</option><option value="GBP">£ GBP</option><option value="EUR">€ EUR</option><option value="JPY">¥ JPY</option></select></div>
+      <div><label for="fee">Quoted fee, total</label><input id="fee" autocomplete="off" placeholder="Optional"></div>
+    </div>
+    <div class="pair">
+      <div><label for="count">Posts included</label><input id="count" type="number" min="1" step="1" value="1"></div>
+      <div><label for="target">Most you’d pay per view</label><input id="target" autocomplete="off" placeholder="Optional"></div>
+    </div>
+    <div class="actions"><button class="main" type="submit">Check creator</button><button type="button" id="example">Fill in an example</button></div>
+    <p class="error" id="error" role="alert"></p>
+  </form>
+  <section class="result" id="result" aria-live="polite"></section>
+</div>
+<section class="wrap deals">
+  <div class="dealhead"><h2>Your deals</h2>
+    <div class="actions"><button id="export" type="button">Export CSV</button><label class="filebtn">Import CSV<input class="sr" id="import" type="file" accept=".csv,text/csv"></label></div>
+  </div>
+  <div class="budget"><label for="budget">Campaign budget</label><input id="budget" autocomplete="off" placeholder="Optional"><span id="spent" role="status"></span></div>
+  <div class="scroll" id="table"></div>
+  <p class="error" id="dealmsg" role="status"></p>
+</section>
+</main>
+<footer><div class="wrap"><p>Your entries stay in this browser. Nothing is uploaded. Export a CSV to keep a backup. The checks are rules of thumb that give you questions to ask. They can’t prove that a creator bought followers.</p></div></footer>
+
+<script id="metrics">
+// Pure functions: no page access, so tests can load this block on its own.
+const RULES = {
+  minPosts: 6,           // fewer posts than this is a thin sample
+  spikeTimes: 3,         // a post this many times the median is a spike
+  commentsPer100: 0.5,   // fewer comments per 100 likes than this gets a flag
+  viewsShare: 0.1,       // median views below this share of followers gets a flag
+  sameness: 0.08         // spread / average below this is unusually even
+};
+const STATUSES = ["Shortlisted","Contacted","Negotiating","Confirmed","Live","Paid","Dropped"];
+const COMMITTED = ["Confirmed","Live","Paid"];
+
+function parseNumber(text){
+  const m = String(text).trim().toLowerCase().replace(/,/g,"").match(/^(\d+(?:\.\d+)?|\.\d+)(k|m|l|lakh|cr)?$/);
+  if(!m) return NaN;
+  const value = Number(m[1]) * ({k:1e3,m:1e6,l:1e5,lakh:1e5,cr:1e7}[m[2]] || 1);
+  return Math.round(value * 1e6) / 1e6;
+}
+function parsePosts(text){
+  const posts = [];
+  String(text).split(/\r?\n/).forEach((line,i)=>{
+    if(!line.trim()) return;
+    let parts = line.trim().split(/\s+/).map(p=>p.replace(/,$/,"")).filter(Boolean);
+    if(parts.length === 1 && parts[0].includes(",")){
+      if(/^\d{1,3}(,\d{2,3})*,\d{3}$/.test(parts[0])) throw new Error(`Line ${i+1}: put spaces between likes, comments and views.`);
+      parts = parts[0].split(",");
+    }
+    const nums = parts.map(parseNumber);
+    if(nums.length < 2 || nums.length > 3 || nums.some(Number.isNaN)) throw new Error(`Line ${i+1}: enter likes, comments and, if you have them, views. For example: 2100 64 31k`);
+    posts.push({likes:nums[0],comments:nums[1],views:nums.length===3?nums[2]:null});
+  });
+  return posts;
+}
+function median(list){
+  if(!list.length) return null;
+  const s=[...list].sort((a,b)=>a-b), mid=Math.floor(s.length/2);
+  return s.length%2 ? s[mid] : (s[mid-1]+s[mid])/2;
+}
+function analyse({followers,posts,fee=null,count=1,target=null}){
+  const totals = posts.map(p=>p.likes+p.comments), mid = median(totals);
+  const views = median(posts.filter(p=>p.views!==null).map(p=>p.views));
+  const likes = posts.reduce((n,p)=>n+p.likes,0), comments = posts.reduce((n,p)=>n+p.comments,0);
+  const mean = totals.reduce((a,b)=>a+b,0)/totals.length;
+  const spread = Math.sqrt(totals.reduce((n,t)=>n+(t-mean)**2,0)/totals.length);
+  const spikes = totals.map(t=>mid>0 && t>=mid*RULES.spikeTimes);
+  const per100 = likes ? comments/likes*100 : null, flags=[];
+  if(posts.length<RULES.minPosts) flags.push(`Only ${posts.length} ${posts.length===1?"post":"posts"} entered. Add at least ${RULES.minPosts} for a steadier picture.`);
+  const n = spikes.filter(Boolean).length;
+  if(n) flags.push(`${n} ${n===1?"post":"posts"} did ${RULES.spikeTimes} times the usual or more. Ask whether ${n===1?"it was":"they were"} boosted, a giveaway or a collab.`);
+  if(per100!==null && per100<RULES.commentsPer100) flags.push("Very few comments for this many likes. Read the comments and check they are about the post.");
+  if(views!==null && views<followers*RULES.viewsShare) flags.push("Views are low for the follower count. Ask for a screenshot of reach from the last 30 days.");
+  if(posts.length>=RULES.minPosts && mean>0 && spread/mean<RULES.sameness) flags.push("Every post gets almost the same response, which is unusual. Ask for audience insights.");
+  return {totals,spikes,median:mid,rate:mid/followers*100,views,per100,flags,
+    perEngagement: fee!==null && mid>0 ? fee/(mid*count) : null,
+    perView: fee!==null && views>0 ? fee/(views*count) : null,
+    maxFee: target!==null && views>0 ? target*views*count : null};
+}
+const COLUMNS=["handle","followers","rate","views","fee","currency","count","perView","perEngagement","status","due"];
+function toCSV(deals){
+  const cell=v=>{let s=v===null||v===undefined?"":String(v); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  return [COLUMNS.join(","),...deals.map(d=>COLUMNS.map(c=>cell(d[c])).join(","))].join("\r\n");
+}
+function fromCSV(text){
+  const rows=[[]]; let cur="",quoted=false; text=String(text).replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(quoted){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else quoted=false;}else cur+=c;}
+    else if(c==='"') quoted=true;
+    else if(c===","){rows[rows.length-1].push(cur);cur="";}
+    else if(c==="\n"){rows[rows.length-1].push(cur);cur="";rows.push([]);}
+    else if(c!=="\r") cur+=c;}
+  rows[rows.length-1].push(cur);
+  const head=rows.shift().map(h=>h.trim());
+  if(!head.includes("handle")||!head.includes("followers")) throw new Error("This CSV has no handle and followers columns. Import a file exported from here.");
+  return rows.filter(r=>r.some(v=>v.trim())).map((r,i)=>{
+    const raw={}; head.forEach((h,j)=>raw[h]=(r[j]||"").replace(/^'(?=[=+\-@])/,""));
+    const num=k=>{if(!raw[k]) return null; const v=parseNumber(raw[k]); if(Number.isNaN(v)) throw new Error(`Row ${i+2}: "${k}" is not a number.`); return v;};
+    if(!raw.handle || !num("followers")) throw new Error(`Row ${i+2}: handle or followers is missing.`);
+    return {handle:raw.handle,followers:num("followers"),rate:num("rate"),views:num("views"),fee:num("fee"),
+      currency:/^[A-Z]{3}$/.test(raw.currency)?raw.currency:"INR",count:num("count")||1,perView:num("perView"),perEngagement:num("perEngagement"),
+      status:STATUSES.includes(raw.status)?raw.status:"Shortlisted",due:/^\d{4}-\d{2}-\d{2}$/.test(raw.due)?raw.due:""};
+  });
+}
+function committed(deals,currency){
+  return deals.filter(d=>d.currency===currency && COMMITTED.includes(d.status)).reduce((n,d)=>n+(d.fee||0),0);
+}
+</script>
+<script>
+const $=id=>document.getElementById(id), KEY="creator-dealsheet-v1";
+let state={deals:[],budget:"",currency:"INR"}, current=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.deals)) state={...state,...s};}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){$("dealmsg").textContent="This browser can’t save your deals. Export a CSV before you close the page.";}}
+function el(tag,props={},...kids){const n=document.createElement(tag);Object.assign(n,props);n.append(...kids);return n;}
+const locale=()=>state.currency==="INR"?"en-IN":"en";
+const num=(v,d=0)=>v===null?"Not given":v.toLocaleString(locale(),{maximumFractionDigits:d});
+function money(v,c=state.currency){return v===null?"Not given":new Intl.NumberFormat(c==="INR"?"en-IN":"en",{style:"currency",currency:c,minimumFractionDigits:0,maximumFractionDigits:v<100?2:0}).format(v);}
+
+function showResult(){
+  const box=$("result"); box.replaceChildren();
+  if(!current){box.append(el("h2",{textContent:"What you’ll see"}),el("p",{className:"note",textContent:"Enter a creator’s followers and their last 6 to 12 posts. You’ll get their usual engagement, posts that stand out, and what the fee works out to per view."}));return;}
+  const {input,r}=current, c=input.currency;
+  box.append(el("p",{className:"lead",textContent:`@${input.handle} usually gets ${num(r.median)} likes and comments a post`}));
+  const peers=state.deals.filter(d=>d.handle!==input.handle&&d.rate!==null).map(d=>d.rate), peer=median(peers);
+  box.append(el("p",{className:"note",textContent:`That is ${num(r.rate,2)}% of ${num(input.followers)} followers.`+(peers.length>=3?` The middle of your ${peers.length} other deals is ${num(peer,2)}%.`:"")}));
+  const max=Math.max(...r.totals,1), bars=el("div",{className:"bars",role:"img"});
+  bars.setAttribute("aria-label",`Likes and comments for ${r.totals.length} posts: ${r.totals.join(", ")}`);
+  r.totals.forEach((t,i)=>{const b=el("div",{className:"bar"+(r.spikes[i]?" spike":""),title:`Post ${i+1}: ${num(t)}`});b.style.height=t/max*100+"%";bars.append(b);});
+  const line=el("div",{className:"median"});line.style.bottom=r.median/max*100+"%";bars.append(line);
+  box.append(bars,el("p",{className:"cap",textContent:"Likes and comments on each post, in the order you entered them. The dashed line is the usual post"+(r.spikes.some(Boolean)?"; pink bars are spikes.":".")}));
+  const dl=el("dl"), add=(k,v)=>dl.append(el("div",{},el("dt",{textContent:k}),el("dd",{textContent:v})));
+  add("Usual views",num(r.views));
+  add("Comments per 100 likes",r.per100===null?"No likes":num(r.per100,1));
+  if(r.perView!==null) add("Cost per view",money(r.perView,c));
+  if(r.perEngagement!==null) add("Cost per like or comment",money(r.perEngagement,c));
+  if(r.maxFee!==null) add("Most to pay at your limit",money(r.maxFee,c));
+  box.append(dl);
+  box.append(el("h3",{textContent:r.flags.length?"Ask before you sign":"Nothing unusual in these posts"}));
+  if(r.flags.length) box.append(el("ul",{className:"flags"},...r.flags.map(f=>el("li",{textContent:f}))));
+  else box.append(el("p",{textContent:"Still ask for audience city, age and reach screenshots."}));
+  const btn=el("button",{className:"main",type:"button",textContent:state.deals.some(d=>d.handle===input.handle)?"Update deal":"Add to deals"});
+  btn.style.marginTop="18px"; btn.onclick=addDeal; box.append(btn);
+}
+function addDeal(){
+  const {input,r}=current, i=state.deals.findIndex(d=>d.handle===input.handle), old=state.deals[i];
+  const deal={handle:input.handle,followers:input.followers,rate:r.rate,views:r.views,fee:input.fee,currency:input.currency,count:input.count,perView:r.perView,perEngagement:r.perEngagement,status:old?old.status:"Shortlisted",due:old?old.due:""};
+  if(old) state.deals[i]=deal; else state.deals.push(deal);
+  $("dealmsg").textContent=""; save(); showDeals(); showResult();
+}
+function showSpent(){
+  const used=committed(state.deals,state.currency), total=parseNumber(state.budget), out=$("spent");
+  const other=state.deals.some(d=>d.currency!==state.currency&&COMMITTED.includes(d.status)&&d.fee);
+  out.textContent=(state.budget&&Number.isNaN(total)?"Enter the budget as a number, like 2.5L.":
+    Number.isNaN(total)?`${money(used)} committed`:
+    used>total?`${money(used)} committed, ${money(used-total)} over budget`:`${money(used)} committed, ${money(total-used)} left`)+(other?` (${state.currency} deals only)`:"");
+}
+function showDeals(){
+  const box=$("table"); box.replaceChildren(); showSpent();
+  if(!state.deals.length){box.append(el("p",{className:"empty",textContent:"No deals yet. Check a creator above, then add them here."}));return;}
+  const heads=[["Creator"],["Followers",1],["Engagement",1],["Fee",1],["Per view",1],["Status"],["Post due"],[""]];
+  const body=el("tbody");
+  state.deals.forEach(d=>{
+    const status=el("select",{},...STATUSES.map(s=>el("option",{textContent:s,value:s}))); status.value=d.status;
+    status.setAttribute("aria-label","Status for "+d.handle); status.onchange=()=>{d.status=status.value;save();showSpent();};
+    const due=el("input",{type:"date",value:d.due}); due.setAttribute("aria-label","Post due date for "+d.handle); due.onchange=()=>{d.due=due.value;save();};
+    const del=el("button",{type:"button",className:"plain",textContent:"Remove"}); del.setAttribute("aria-label","Remove "+d.handle);
+    del.onclick=()=>{if(confirm(`Remove @${d.handle} from your deals?`)){state.deals.splice(state.deals.indexOf(d),1);save();showDeals();showResult();}};
+    const n=t=>el("td",{className:"n",textContent:t});
+    body.append(el("tr",{},el("td",{},el("strong",{textContent:"@"+d.handle})),n(num(d.followers)),n(d.rate===null?"Not given":num(d.rate,2)+"%"),n(money(d.fee,d.currency)),n(money(d.perView,d.currency)),el("td",{},status),el("td",{},due),el("td",{},del)));
+  });
+  box.append(el("table",{},el("thead",{},el("tr",{},...heads.map(([t,r])=>el("th",{textContent:t,className:r?"n":"",scope:"col"})))),body));
+}
+function optional(id,name){const t=$(id).value.trim(); if(!t) return null; const v=parseNumber(t); if(Number.isNaN(v)) throw new Error(`${name}: enter a number, like 15000 or 15k.`); return v;}
+$("form").onsubmit=e=>{
+  e.preventDefault(); $("error").textContent="";
+  try{
+    const handle=$("handle").value.trim().replace(/^@+/,""); if(!handle) throw new Error("Enter the creator’s handle.");
+    const followers=parseNumber($("followers").value); if(!(followers>0)) throw new Error("Enter the follower count, like 48500, 48.5k or 1.2L.");
+    const posts=parsePosts($("posts").value); if(!posts.length) throw new Error("Add at least one post.");
+    const count=Number($("count").value); if(!Number.isInteger(count)||count<1) throw new Error("Posts included must be 1 or more.");
+    const input={handle,followers,posts,count,fee:optional("fee","Quoted fee"),target:optional("target","Most you’d pay per view"),currency:state.currency};
+    current={input,r:analyse(input)}; showResult();
+    if(matchMedia("(max-width:820px)").matches) $("result").scrollIntoView();
+  }catch(err){$("error").textContent=err.message;}
+};
+$("example").onclick=()=>{
+  Object.entries({handle:"example_creator",followers:"48.5k",posts:"2100 64 31k\n1850 41 27k\n2400 88 36k\n1720 39 24k\n9800 210 142k\n2050 57 29k\n1930 52 28k\n2260 71 33k",fee:"18000",count:"1",target:"0.5"}).forEach(([k,v])=>$(k).value=v);
+  $("form").requestSubmit();
+};
+$("currency").value=state.currency; $("budget").value=state.budget;
+$("currency").onchange=e=>{state.currency=e.target.value;save();showSpent();if(current) $("form").requestSubmit();};
+$("budget").oninput=e=>{state.budget=e.target.value.trim();save();showSpent();};
+$("export").onclick=()=>{
+  if(!state.deals.length){$("dealmsg").textContent="Add a deal first, then export.";return;}
+  const url=URL.createObjectURL(new Blob(["\uFEFF"+toCSV(state.deals)],{type:"text/csv"}));
+  el("a",{href:url,download:"creator-deals.csv"}).click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$("import").onchange=async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  try{const list=fromCSV(await file.text()); list.forEach(d=>{const i=state.deals.findIndex(x=>x.handle===d.handle); if(i<0) state.deals.push(d); else state.deals[i]=d;});
+    $("dealmsg").textContent=`Imported ${list.length} ${list.length===1?"deal":"deals"}.`; save(); showDeals(); showResult();
+  }catch(err){$("dealmsg").textContent=err.message;}
+  e.target.value="";
+};
+showResult(); showDeals();
+</script>
+</body>
+</html>
